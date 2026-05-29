@@ -68,10 +68,22 @@ GROUP BY DATE_FORMAT(created_at, '%Y-%m-%d')
 ORDER BY consult_date;
 
 -- [개선된 쿼리] 여기에 작성하세요
-
+-- 기존 where절에서는 status를 뒤에 사용해서 효율적이지 못했는데 앞으로 위치를 옮기고 
+-- 추가로 불필요하게 사용되던 DATE_FORMAT함수를 제거하고 범위 검색이 되도록 수정하였다.
+SELECT
+    DATE(created_at) AS consult_date,
+    COUNT(*) AS consult_count,
+    AVG(total_billed_cookies) AS avg_cookies
+FROM chat_rooms
+WHERE status = 'ended'
+AND created_at >= DATE_SUB(NOW(), INTERVAL 30 DAY)
+GROUP BY DATE(created_at)
+ORDER BY consult_date;
 
 -- [CREATE INDEX] 여기에 작성하세요
-
+-- 위에서 개선된 내용에 따라서 status와 created_at에 대한 인덱스를 생성하였다. status가 먼저 인덱싱 되어 뒤에 따라오는 created_at에 대한 범위를 좁히는데 도움을 준다.
+CREATE INDEX idx_chat_rooms_status_created_at
+ON chat_rooms(status, created_at);
 
 
 -- ════════════════════════════════════════════════════════════
@@ -96,6 +108,28 @@ WHERE counselor_id = ?
   AND status = 'ended';
 
 -- [개선된 단일 쿼리] 여기에 작성하세요
-
+-- 
+SELECT
+    u.id AS user_id,
+    u.nickname,
+    u.gender,
+    u.birth_year,
+    COUNT(cr.id) AS total_chat_count
+FROM counselors c
+JOIN users u 
+    ON c.user_id = u.id
+LEFT JOIN chat_rooms cr 
+    ON cr.counselor_id = c.id 
+    AND cr.status = 'ended'
+WHERE c.is_online = 1
+  AND u.status = 'active'
+GROUP BY
+    u.id,
+    u.nickname,
+    u.gender,
+    u.birth_year
+ORDER BY
+    total_chat_count DESC;
 
 -- [CREATE INDEX] 여기에 작성하세요
+CREATE INDEX idx_chat_rooms_counselor_status ON chat_rooms (counselor_id, status);
