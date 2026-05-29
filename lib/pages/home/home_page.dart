@@ -77,9 +77,7 @@ class HomePage extends StatelessWidget {
           ),
         ],
       ),
-      body: meState.user == null
-          ? const Center(child: CircularProgressIndicator())
-          : const _HomeBody(),
+      body: meState.user == null ? const Center(child: CircularProgressIndicator()) : const _HomeBody(),
     );
   }
 }
@@ -89,7 +87,7 @@ class _HomeBody extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final meState = context.read<MeState>();
+    final meState = context.watch<MeState>();
 
     return ListView(
       padding: const EdgeInsets.all(16),
@@ -119,8 +117,8 @@ class _HomeBody extends StatelessWidget {
                       Text(
                         '안녕하세요, ${meState.user!.nickname}님!',
                         style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                          fontWeight: FontWeight.bold,
-                        ),
+                              fontWeight: FontWeight.bold,
+                            ),
                       ),
                       Text(
                         '🍪 쿠키 ${meState.cookie}개 보유',
@@ -133,17 +131,14 @@ class _HomeBody extends StatelessWidget {
             ),
           ),
         ),
-
         const SizedBox(height: 20),
-
         Text(
           '상담사 목록',
           style: Theme.of(context).textTheme.titleMedium?.copyWith(
-            fontWeight: FontWeight.bold,
-          ),
+                fontWeight: FontWeight.bold,
+              ),
         ),
         const SizedBox(height: 8),
-
         ..._kCounselors.map(
           (c) => _CounselorCard(counselor: c, key: ValueKey(c.id)),
         ),
